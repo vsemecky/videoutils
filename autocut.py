@@ -4,6 +4,7 @@ import numpy as np
 import os
 import hashlib
 from termcolor import colored
+import gc
 
 
 def video2clips(input_file: str, output_dir: str, audio_fps: int, length: int, buffer: int, count: int, preset: str):
@@ -35,13 +36,19 @@ def video2clips(input_file: str, output_dir: str, audio_fps: int, length: int, b
         clip = video.subclip(start_time, end_time)
 
         # Save the resulting clip
-        output_path = os.path.join(output_dir, f"{filename_hash}-{i+1} {int(start_time):03}-{int(end_time):03}s {video.w}x{video.h}x{int(video.fps)} .mp4")
+        output_path = os.path.join(output_dir, f"{filename_hash}-{i+1} {int(start_time):03}-{int(end_time):03}s {video.w}x{video.h}x{int(video.fps)}.mp4")
         clip.write_videofile(output_path, preset=preset)
+        clip.close()  # Close the clip to release memory
 
         # Set the window and buffer area to zero to avoid re-selection
         buffer_start = max(max_start - buffer_length, 0)
         buffer_end = min(max_end + buffer_length, len(window_sum))
         window_sum[buffer_start:buffer_end] = 0
+
+    # Close the video and audio to release memory
+    video.close()
+    del audio
+    gc.collect()
 
 
 def folder2clips(input_folder: str, output_dir: str, audio_fps: int, length: int, buffer: int, count: int, preset: str):
