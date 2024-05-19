@@ -38,7 +38,7 @@ def main(input_file: str, output_dir: str, audio_fps: int, length: int, buffer: 
         clip = video.subclip(start_time, end_time)
 
         # Save the resulting clip
-        output_path = os.path.join(output_dir, f"{filename_hash}-{i+1} {start_time:.0f}-{end_time:.0f}.mp4")
+        output_path = os.path.join(output_dir, f"{filename_hash}-{i+1} {int(start_time):03}-{int(end_time):03}.mp4")
         clip.write_videofile(output_path, preset=preset)
 
         # Set the window and buffer area to zero to avoid re-selection
