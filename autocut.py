@@ -5,7 +5,7 @@ import os
 import hashlib
 
 
-def main(input_file: str, output_dir: str, audio_fps: int, length: int, buffer: int, count: int, preset: str):
+def video2clips(input_file: str, output_dir: str, audio_fps: int, length: int, buffer: int, count: int, preset: str):
     # Load video/audio
     print(f"Loading video from {input_file}")
     video = VideoFileClip(input_file)
@@ -62,5 +62,5 @@ def get_args():
 
 if __name__ == '__main__':
     args = get_args()
-    main(input_file=args.input, output_dir=args.output_dir, audio_fps=args.audio_fps, length=args.length,
-         buffer=args.buffer, count=args.count, preset=args.preset)
+    video2clips(input_file=args.input, output_dir=args.output_dir, audio_fps=args.audio_fps, length=args.length,
+                buffer=args.buffer, count=args.count, preset=args.preset)
