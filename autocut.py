@@ -68,9 +68,9 @@ def get_args():
     parser.add_argument("--input", type=str, required=True, help="Input video file or directory")
     parser.add_argument("--output-dir", type=str, default='.', help="Output directory")
     parser.add_argument("--audio-fps", type=int, default=44100, help="Audio FPS")
-    parser.add_argument("--length", type=int, default=20, help="Length of the interesting part in seconds")
-    parser.add_argument("--buffer", type=int, default=10, help="Buffer between selected parts in seconds")
-    parser.add_argument("--count", type=int, default=2, help="Number of interesting parts to find")
+    parser.add_argument("--length", type=int, default=10, help="Length of the interesting part in seconds")
+    parser.add_argument("--buffer", type=int, default=20, help="Buffer between selected parts in seconds")
+    parser.add_argument("--count", type=int, default=3, help="Number of interesting parts to find")
     parser.add_argument("--preset", type=str, default="ultrafast", help="Preset for the output video")
     return parser.parse_args()
 
