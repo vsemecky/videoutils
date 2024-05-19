@@ -36,8 +36,17 @@ def video2clips(input_file: str, output_dir: str, audio_fps: int, length: int, b
             end_time = max_end / audio_fps
             clip = video.subclip(start_time, end_time)
 
+            # Define output path
+            output_path = os.path.join(output_dir, f"{filename_hash} {int(start_time):03}-{int(end_time):03}s {video.w}x{video.h}x{int(video.fps)}.mp4")
+            print("\n", colored(output_path, 'white'))
+
+            # Skip generation if file already exists
+            if os.path.exists(output_path):
+                print(colored(f"Skipping {output_path}, file already exists", 'yellow'))
+                clip.close()  # Close the clip to release memory
+                continue
+
             # Save the resulting clip
-            output_path = os.path.join(output_dir, f"{filename_hash}-{i+1} {int(start_time):03}-{int(end_time):03}s {video.w}x{video.h}x{int(video.fps)}.mp4")
             clip.write_videofile(output_path, preset=preset)
             clip.close()  # Close the clip to release memory
 
@@ -66,7 +75,7 @@ def folder2clips(input_folder: str, output_dir: str, audio_fps: int, length: int
     for filename in filenames:
         if filename.endswith(".mp4"):
             input_file = os.path.join(input_folder, filename)
-            print(f"{counter}/{len(filenames)}", colored(input_file, 'cyan'))
+            print(f"\n{counter}/{len(filenames)}", colored(input_file, 'cyan'))
             video2clips(input_file, output_dir, audio_fps, length, buffer, count, preset)
             counter += 1
 
