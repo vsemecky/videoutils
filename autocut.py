@@ -3,17 +3,16 @@ from moviepy.editor import VideoFileClip
 import numpy as np
 import os
 import hashlib
+from termcolor import colored
 
 
 def video2clips(input_file: str, output_dir: str, audio_fps: int, length: int, buffer: int, count: int, preset: str):
     # Load video/audio
-    print(f"Loading video from {input_file}")
     video = VideoFileClip(input_file)
     audio = video.audio.to_soundarray(fps=audio_fps)
     filename_hash = hashlib.blake2b(input_file.encode(), digest_size=8).hexdigest()  # Shorter hash from the input filename using blake2b
 
     # Calculate RMS
-    print("Calculating RMS")
     rms = np.sqrt(np.mean(audio ** 2, axis=1))
 
     # Determine the number of samples corresponding to the desired length
@@ -36,7 +35,7 @@ def video2clips(input_file: str, output_dir: str, audio_fps: int, length: int, b
         clip = video.subclip(start_time, end_time)
 
         # Save the resulting clip
-        output_path = os.path.join(output_dir, f"{filename_hash}-{i+1} {int(start_time):03}-{int(end_time):03}.mp4")
+        output_path = os.path.join(output_dir, f"{filename_hash}-{i+1} {int(start_time):03}-{int(end_time):03}s {video.w}x{video.h}x{int(video.fps)} .mp4")
         clip.write_videofile(output_path, preset=preset)
 
         # Set the window and buffer area to zero to avoid re-selection
@@ -46,10 +45,14 @@ def video2clips(input_file: str, output_dir: str, audio_fps: int, length: int, b
 
 
 def folder2clips(input_folder: str, output_dir: str, audio_fps: int, length: int, buffer: int, count: int, preset: str):
-    for filename in os.listdir(input_folder):
+    filenames = os.listdir(input_folder)
+    counter = 1
+    for filename in filenames:
         if filename.endswith(".mp4"):
             input_file = os.path.join(input_folder, filename)
+            print(f"{counter}/{len(filenames)}", colored(input_file, 'cyan'))
             video2clips(input_file, output_dir, audio_fps, length, buffer, count, preset)
+            counter += 1
 
 
 def get_args():
