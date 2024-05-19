@@ -8,47 +8,56 @@ import gc
 
 
 def video2clips(input_file: str, output_dir: str, audio_fps: int, length: int, buffer: int, count: int, preset: str):
-    # Load video/audio
-    video = VideoFileClip(input_file)
-    audio = video.audio.to_soundarray(fps=audio_fps)
-    filename_hash = hashlib.blake2b(input_file.encode(), digest_size=8).hexdigest()  # Shorter hash from the input filename using blake2b
+    try:
+        # Load video/audio
+        video = VideoFileClip(input_file)
+        audio = video.audio.to_soundarray(fps=audio_fps)
+        filename_hash = hashlib.blake2b(input_file.encode(), digest_size=8).hexdigest()  # Shorter hash from the input filename using blake2b
 
-    # Calculate RMS
-    rms = np.sqrt(np.mean(audio ** 2, axis=1))
+        # Calculate RMS
+        rms = np.sqrt(np.mean(audio ** 2, axis=1))
 
-    # Determine the number of samples corresponding to the desired length
-    window_length = length * audio_fps  # number of samples for the desired length
-    buffer_length = buffer * audio_fps  # number of samples for the buffer
+        # Determine the number of samples corresponding to the desired length
+        window_length = length * audio_fps  # number of samples for the desired length
+        buffer_length = buffer * audio_fps  # number of samples for the buffer
 
-    # Calculate RMS values for windows
-    cumsum = np.cumsum(np.concatenate([[0], rms]))
-    window_sum = cumsum[window_length:] - cumsum[:-window_length]
+        # Calculate RMS values for windows
+        cumsum = np.cumsum(np.concatenate([[0], rms]))
+        window_sum = cumsum[window_length:] - cumsum[:-window_length]
 
-    # Find the interesting parts
-    for i in range(count):
-        # Find the window with the maximum RMS sum
-        max_start = np.argmax(window_sum)
-        max_end = max_start + window_length
+        # Find the interesting parts
+        for i in range(count):
+            # Find the window with the maximum RMS sum
+            max_start = np.argmax(window_sum)
+            max_end = max_start + window_length
 
-        # Extract the part
-        start_time = max_start / audio_fps
-        end_time = max_end / audio_fps
-        clip = video.subclip(start_time, end_time)
+            # Extract the part
+            start_time = max_start / audio_fps
+            end_time = max_end / audio_fps
+            clip = video.subclip(start_time, end_time)
 
-        # Save the resulting clip
-        output_path = os.path.join(output_dir, f"{filename_hash}-{i+1} {int(start_time):03}-{int(end_time):03}s {video.w}x{video.h}x{int(video.fps)}.mp4")
-        clip.write_videofile(output_path, preset=preset)
-        clip.close()  # Close the clip to release memory
+            # Save the resulting clip
+            output_path = os.path.join(output_dir, f"{filename_hash}-{i+1} {int(start_time):03}-{int(end_time):03}s {video.w}x{video.h}x{int(video.fps)}.mp4")
+            clip.write_videofile(output_path, preset=preset)
+            clip.close()  # Close the clip to release memory
 
-        # Set the window and buffer area to zero to avoid re-selection
-        buffer_start = max(max_start - buffer_length, 0)
-        buffer_end = min(max_end + buffer_length, len(window_sum))
-        window_sum[buffer_start:buffer_end] = 0
+            # Set the window and buffer area to zero to avoid re-selection
+            buffer_start = max(max_start - buffer_length, 0)
+            buffer_end = min(max_end + buffer_length, len(window_sum))
+            window_sum[buffer_start:buffer_end] = 0
 
-    # Close the video and audio to release memory
-    video.close()
-    del audio
-    gc.collect()
+        # Close the video and audio to release memory
+        video.close()
+        del audio
+        gc.collect()
+
+    except Exception as e:
+        print(colored("Error:", 'red'), f"Error processing {input_file}: {e}")
+        if 'video' in locals():
+            video.close()
+        if 'audio' in locals():
+            del audio
+        gc.collect()
 
 
 def folder2clips(input_folder: str, output_dir: str, audio_fps: int, length: int, buffer: int, count: int, preset: str):
