@@ -1,5 +1,5 @@
 import argparse
-from moviepy.editor import VideoFileClip
+from moviepy import VideoFileClip
 import numpy as np
 import os
 import hashlib
@@ -34,7 +34,7 @@ def video2clips(input_file: str, output_dir: str, audio_fps: int, length: int, b
             # Extract the part
             start_time = max_start / audio_fps
             end_time = max_end / audio_fps
-            clip = video.subclip(start_time, end_time)
+            clip = video.subclipped(start_time, end_time)
 
             # Define output path
             output_path = os.path.join(output_dir, f"{filename_hash} {int(start_time):03}-{int(end_time):03}s {video.w}x{video.h}x{int(video.fps)}.mp4")
@@ -70,6 +70,7 @@ def video2clips(input_file: str, output_dir: str, audio_fps: int, length: int, b
 
 
 def folder2clips(input_folder: str, output_dir: str, audio_fps: int, length: int, buffer: int, count: int, preset: str):
+    os.makedirs(output_dir, exist_ok=True)
     filenames = os.listdir(input_folder)
     counter = 1
     for filename in filenames:
@@ -83,7 +84,7 @@ def folder2clips(input_folder: str, output_dir: str, audio_fps: int, length: int
 def get_args():
     """ Get command line arguments """
     parser = argparse.ArgumentParser()
-    parser.add_argument("--input", type=str, required=True, help="Input video file or directory")
+    parser.add_argument("--input", type=str, required=True, help="Input video file OR directory")
     parser.add_argument("--output-dir", type=str, default='.', help="Output directory")
     parser.add_argument("--audio-fps", type=int, default=44100, help="Audio FPS")
     parser.add_argument("--length", type=int, default=10, help="Length of the interesting part in seconds")
