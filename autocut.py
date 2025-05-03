@@ -7,10 +7,10 @@ from termcolor import colored
 import gc
 
 
-def video2clips(input_file: str, output_dir: str, audio_fps: int, length: int, buffer: int, count: int, preset: str):
+def video2clips(input_file: str, output_dir: str, audio_fps: int, length: int, buffer: int, count: int, preset: str, skip: int):
     try:
         # Load video/audio
-        video = VideoFileClip(input_file)
+        video = VideoFileClip(input_file).subclipped(skip)
         audio = video.audio.to_soundarray(fps=audio_fps)
         filename_hash = hashlib.blake2b(input_file.encode(), digest_size=8).hexdigest()  # Shorter hash from the input filename using blake2b
 
@@ -32,9 +32,9 @@ def video2clips(input_file: str, output_dir: str, audio_fps: int, length: int, b
             max_end = max_start + window_length
 
             # Extract the part
-            start_time = max_start / audio_fps
-            end_time = max_end / audio_fps
-            clip = video.subclipped(start_time, end_time)
+            start_time = max_start / audio_fps + skip
+            end_time = max_end / audio_fps + skip
+            clip = video.subclipped(max_start / audio_fps, max_end / audio_fps)
 
             # Define output path
             output_path = os.path.join(output_dir, f"{filename_hash} {int(start_time):03}-{int(end_time):03}s {video.w}x{video.h}x{int(video.fps)}.mp4")
@@ -69,7 +69,7 @@ def video2clips(input_file: str, output_dir: str, audio_fps: int, length: int, b
         gc.collect()
 
 
-def folder2clips(input_folder: str, output_dir: str, audio_fps: int, length: int, buffer: int, count: int, preset: str):
+def folder2clips(input_folder: str, output_dir: str, audio_fps: int, length: int, buffer: int, count: int, preset: str, skip: int):
     os.makedirs(output_dir, exist_ok=True)
     filenames = os.listdir(input_folder)
     counter = 1
@@ -77,7 +77,7 @@ def folder2clips(input_folder: str, output_dir: str, audio_fps: int, length: int
         if filename.endswith(".mp4"):
             input_file = os.path.join(input_folder, filename)
             print(f"\n{counter}/{len(filenames)}", colored(input_file, 'cyan'))
-            video2clips(input_file, output_dir, audio_fps, length, buffer, count, preset)
+            video2clips(input_file, output_dir, audio_fps, length, buffer, count, preset, skip)
             counter += 1
 
 
@@ -91,6 +91,7 @@ def get_args():
     parser.add_argument("--buffer", type=int, default=30, help="Buffer between selected parts in seconds")
     parser.add_argument("--count", type=int, default=3, help="Number of interesting parts to find")
     parser.add_argument("--preset", type=str, default="ultrafast", help="Preset for the output video")
+    parser.add_argument("--skip", type=int, default=10, help="Skip the first N seconds of the video")
     return parser.parse_args()
 
 
@@ -98,7 +99,7 @@ if __name__ == '__main__':
     args = get_args()
     if os.path.isdir(args.input):
         folder2clips(input_folder=args.input, output_dir=args.output_dir, audio_fps=args.audio_fps, length=args.length,
-                     buffer=args.buffer, count=args.count, preset=args.preset)
+                     buffer=args.buffer, count=args.count, preset=args.preset, skip=args.skip)
     else:
         video2clips(input_file=args.input, output_dir=args.output_dir, audio_fps=args.audio_fps, length=args.length,
-                    buffer=args.buffer, count=args.count, preset=args.preset)
+                    buffer=args.buffer, count=args.count, preset=args.preset, skip=args.skip)

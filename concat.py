@@ -1,5 +1,5 @@
 import random
-from moviepy.editor import VideoFileClip, CompositeVideoClip
+from moviepy import VideoFileClip, CompositeVideoClip
 import glob
 import os
 
@@ -65,9 +65,8 @@ print("clips[0].fps", clips[0].fps)
 final_clip.write_videofile(
     output_file,
     codec='libx264',
-    # fps=clips[0].fps,
-    fps=16,
-    preset="ultrafast",
+    fps=clips[0].fps,
+    preset="medium",
     threads=os.cpu_count(),
     audio=False
 )
