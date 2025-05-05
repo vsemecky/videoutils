@@ -12,7 +12,11 @@ def video2clips(input_file: str, output_dir: str, audio_fps: int, length: int, b
         # Load video/audio
         video = VideoFileClip(input_file).subclipped(skip)
         audio = video.audio.to_soundarray(fps=audio_fps)
-        filename_hash = hashlib.blake2b(input_file.encode(), digest_size=8).hexdigest()  # Shorter hash from the input filename using blake2b
+
+        # hash
+        # filename_slug = hashlib.blake2b(input_file.encode(), digest_size=12).hexdigest()  # Shorter hash from the input filename using blake2b
+        # original filename without extension
+        filename_slug = os.path.splitext(os.path.basename(input_file))[0]
 
         # Calculate RMS
         rms = np.sqrt(np.mean(audio ** 2, axis=1))
@@ -37,7 +41,7 @@ def video2clips(input_file: str, output_dir: str, audio_fps: int, length: int, b
             clip = video.subclipped(max_start / audio_fps, max_end / audio_fps)
 
             # Define output path
-            output_path = os.path.join(output_dir, f"{filename_hash} {int(start_time):03}-{int(end_time):03}s {video.w}x{video.h}x{int(video.fps)}.mp4")
+            output_path = os.path.join(output_dir, f"{filename_slug} {int(start_time):03}-{int(end_time):03}s {video.w}x{video.h}x{int(video.fps)}.mp4")
             print("\n", colored(output_path, 'white'))
 
             # Skip generation if file already exists
@@ -80,26 +84,29 @@ def folder2clips(input_folder: str, output_dir: str, audio_fps: int, length: int
             video2clips(input_file, output_dir, audio_fps, length, buffer, count, preset, skip)
             counter += 1
 
-
 def get_args():
     """ Get command line arguments """
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--input", type=str, required=True, help="Input video file OR directory")
-    parser.add_argument("--output-dir", type=str, default='.', help="Output directory")
+    # parser = argparse.ArgumentParser()
+    parser = argparse.ArgumentParser(formatter_class=argparse.ArgumentDefaultsHelpFormatter)
+
+    parser.add_argument("--input", type=str, default=".", help="Input video file OR directory")
+    parser.add_argument("--output", type=str, default='./clips', help="Output directory")
     parser.add_argument("--audio-fps", type=int, default=44100, help="Audio FPS")
     parser.add_argument("--length", type=int, default=10, help="Length of the interesting part in seconds")
     parser.add_argument("--buffer", type=int, default=30, help="Buffer between selected parts in seconds")
-    parser.add_argument("--count", type=int, default=3, help="Number of interesting parts to find")
+    parser.add_argument("--count", type=int, default=2, help="Number of interesting parts to find")
     parser.add_argument("--preset", type=str, default="ultrafast", help="Preset for the output video")
-    parser.add_argument("--skip", type=int, default=10, help="Skip the first N seconds of the video")
+    parser.add_argument("--skip", type=int, default=30, help="Skip the first N seconds of the video")
     return parser.parse_args()
 
 
 if __name__ == '__main__':
     args = get_args()
+    # print(args)
+    # exit(1)
     if os.path.isdir(args.input):
-        folder2clips(input_folder=args.input, output_dir=args.output_dir, audio_fps=args.audio_fps, length=args.length,
+        folder2clips(input_folder=args.input, output_dir=args.output, audio_fps=args.audio_fps, length=args.length,
                      buffer=args.buffer, count=args.count, preset=args.preset, skip=args.skip)
     else:
-        video2clips(input_file=args.input, output_dir=args.output_dir, audio_fps=args.audio_fps, length=args.length,
+        video2clips(input_file=args.input, output_dir=args.output, audio_fps=args.audio_fps, length=args.length,
                     buffer=args.buffer, count=args.count, preset=args.preset, skip=args.skip)
