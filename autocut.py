@@ -9,17 +9,23 @@ import gc
 
 def video2clips(input_file: str, output_dir: str, audio_fps: int, length: int, buffer: int, count: int, preset: str, skip: int):
     try:
+        # Desired output resolution and FPS
+        target_width=1920
+        target_height=1080
+        target_fps=30
+
         # Load video/audio
         video = VideoFileClip(input_file).subclipped(skip)
         audio = video.audio.to_soundarray(fps=audio_fps)
 
-        # hash
-        # filename_slug = hashlib.blake2b(input_file.encode(), digest_size=12).hexdigest()  # Shorter hash from the input filename using blake2b
         # original filename without extension
         filename_slug = os.path.splitext(os.path.basename(input_file))[0]
 
         # Calculate RMS
         rms = np.sqrt(np.mean(audio ** 2, axis=1))
+
+        # Calculate average audio volume
+        avg_volume = np.mean(rms)
 
         # Determine the number of samples corresponding to the desired length
         window_length = length * audio_fps  # number of samples for the desired length
@@ -40,8 +46,11 @@ def video2clips(input_file: str, output_dir: str, audio_fps: int, length: int, b
             end_time = max_end / audio_fps + skip
             clip = video.subclipped(max_start / audio_fps, max_end / audio_fps)
 
+            # Convert clip to the desired format
+            clip = clip.resized((target_width, target_height))  # Correct resize method
+
             # Define output path
-            output_path = os.path.join(output_dir, f"{filename_slug} {int(start_time):03}-{int(end_time):03}s {video.w}x{video.h}x{int(video.fps)}.mp4")
+            output_path = os.path.join(output_dir, f"{filename_slug} {int(start_time):03}-{int(end_time):03}s {target_width}x{target_height}x{int(target_fps)} vol{avg_volume}.mp4")
             print("\n", colored(output_path, 'white'))
 
             # Skip generation if file already exists
@@ -51,7 +60,7 @@ def video2clips(input_file: str, output_dir: str, audio_fps: int, length: int, b
                 continue
 
             # Save the resulting clip
-            clip.write_videofile(output_path, preset=preset)
+            clip.write_videofile(output_path, preset=preset, fps=target_fps)
             clip.close()  # Close the clip to release memory
 
             # Set the window and buffer area to zero to avoid re-selection
