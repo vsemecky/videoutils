@@ -24,9 +24,6 @@ def video2clips(input_file: str, output_dir: str, audio_fps: int, length: int, b
         # Calculate RMS
         rms = np.sqrt(np.mean(audio ** 2, axis=1))
 
-        # Calculate average audio volume
-        avg_volume = np.mean(rms)
-
         # Determine the number of samples corresponding to the desired length
         window_length = length * audio_fps  # number of samples for the desired length
         buffer_length = buffer * audio_fps  # number of samples for the buffer
@@ -49,8 +46,19 @@ def video2clips(input_file: str, output_dir: str, audio_fps: int, length: int, b
             # Convert clip to the desired format
             clip = clip.resized((target_width, target_height))  # Correct resize method
 
+            # Calculate average audio volume of clip
+            audio_clip = clip.audio.to_soundarray(fps=audio_fps)
+            avg_volume = np.mean(np.sqrt(np.mean(audio_clip ** 2, axis=1)))
+            avg_volume = int(avg_volume * 1000)  # Convert to percentage
+            avg_volume = min(max(avg_volume, 0), 100)  # Clamp to [0, 100]
+
+            # Calculate median audio volume of clip
+            median_volume = np.median(np.sqrt(np.mean(audio_clip ** 2, axis=1)))
+            median_volume = int(median_volume * 1000)  # Convert to percentage
+            median_volume = min(max(median_volume, 0), 100)  # Clamp to [0, 100]
+
             # Define output path
-            output_path = os.path.join(output_dir, f"{filename_slug} {int(start_time):03}-{int(end_time):03}s {target_width}x{target_height}x{int(target_fps)} vol{avg_volume}.mp4")
+            output_path = os.path.join(output_dir, f"{filename_slug} {int(start_time):03}-{int(end_time):03}s {target_width}x{target_height}x{int(target_fps)} avg-{avg_volume} median-{median_volume}.mp4")
             print("\n", colored(output_path, 'white'))
 
             # Skip generation if file already exists
