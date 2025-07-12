@@ -25,6 +25,8 @@ def main():
     with open(concat_list_path, "w") as concat_file:
         for filename in video_files:
             input_path = os.path.join(args.input, filename)
+            # escape 'single quotes in filenames for ffmpeg
+            input_path = input_path.replace("'", "'\\''")
             concat_file.write(f"file '{input_path}'\n")
 
     print(f"Concat file created at: {concat_list_path}")
