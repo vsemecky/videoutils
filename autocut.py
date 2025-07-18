@@ -74,19 +74,18 @@ def video2clips(input_file: str, output_dir: str, audio_fps: int, length: int, b
             median_volume = min(max(median_volume, 0), 100)  # Clamp to [0, 100]
 
             # Define output path
-            output_path = os.path.join(output_dir, f"{filename_slug} No{i+1} {int(start_time):03}-{int(end_time):03}s {clip.w}x{clip.h}x{int(clip.fps)} avg{avg_volume} med{median_volume}.mp4")
+            output_path = os.path.join(output_dir, f"{filename_slug} {int(start_time):03}-{int(end_time):03}s {clip.w}x{clip.h}x{int(clip.fps)} avg{avg_volume} med{median_volume}.mp4")
             print("\n", colored(output_path, 'white'))
 
             # Skip generation if file already exists
             if os.path.exists(output_path):
                 print(colored(f"Skipping {output_path}, file already exists", 'yellow'))
-                clip.close()  # Close the clip to release memory
-                continue
-
-            # Save the resulting clip
-            clip.write_videofile(output_path, preset=preset, fps=video.fps)
-            # clip.write_videofile(output_path, preset=preset, fps=target_fps)
-            clip.close()  # Close the clip to release memory
+            else:
+                # Save the resulting clip
+                clip.write_videofile(output_path, preset=preset, fps=video.fps)
+            
+            # Close the clip to release memory
+            clip.close()
 
             # Set the window and buffer area to zero to avoid re-selection
             buffer_start = max(max_start - buffer_length, 0)
@@ -131,7 +130,10 @@ def get_all_subfolders_recursive(input_folder: str):
 
 def folder2clips_recursive(input_folder: str, output_dir: str, audio_fps: int, length: int, buffer: int, count: int, preset: str, skip: int):
     """ Process all subfolders recursively """
-    for subfolder in get_all_subfolders_recursive(input_folder):
+    input_folders = get_all_subfolders_recursive(input_folder)
+    np.random.shuffle(input_folders)
+
+    for subfolder in input_folders:
         print(colored(f"\nProcessing subfolder: {subfolder}", 'blue'))
 
         # Prepare output directory relative to the input folder
