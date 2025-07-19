@@ -19,6 +19,7 @@ from moviepy import VideoFileClip
 # target_fps=30
 negative_folder = "~/SSD2/PROJECTX/data/negative"
 negative_keywords = ["Films", "Compilations", "Guide", "inbox", "Inbox"]
+video_exts = [".mp4", ".mkv", ".avi", ".mov", ".flv", ".wmv"]
 
 
 def video2clips(input_file: str, output_dir: str, audio_fps: int, length: int, buffer: int, count: int, preset: str, skip: int):
@@ -116,7 +117,8 @@ def folder2clips(input_folder: str, output_dir: str, audio_fps: int, length: int
     filenames = os.listdir(input_folder)
     counter = 1
     for filename in filenames:
-        if filename.endswith(".mp4"):
+        # if filename.endswith(".mp4"):
+        if any(filename.endswith(ext) for ext in video_exts):
             input_file = os.path.join(input_folder, filename)
             print(f"\n{counter}/{len(filenames)}", colored(input_file, 'cyan'), end=" ")
             video2clips(input_file, output_dir, audio_fps, length, buffer, count, preset, skip)
