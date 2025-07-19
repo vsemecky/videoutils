@@ -18,7 +18,7 @@ from moviepy import VideoFileClip
 # target_height=1080
 # target_fps=30
 negative_folder = "~/SSD2/PROJECTX/data/negative"
-negative_keywords = ["Films", "Compilations", "Guide"]
+negative_keywords = ["Films", "Compilations", "Guide", "inbox", "Inbox"]
 
 
 def video2clips(input_file: str, output_dir: str, audio_fps: int, length: int, buffer: int, count: int, preset: str, skip: int):
