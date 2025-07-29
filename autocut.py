@@ -6,19 +6,14 @@ from termcolor import colored
 from moviepy import VideoFileClip
 
 
-# TODO
 """
-- paralel processing
-- add progress bar
-- Skip if there is same clip (filename and timing) in `negative` folder
+- TODO: paralel processing
+- TODO: add progress bar
+- TODO: Skip if there is same clip (filename and timing) in `negative` folder
 """
 
-# Desired output resolution and FPS
-# target_width=1920
-# target_height=1080
-# target_fps=30
 negative_folder = "~/SSD2/PROJECTX/data/negative"
-negative_keywords = ["Films", "Compilations", "Guide", "inbox", "Inbox"]
+negative_keywords = ["Films", "Compilations", "Guide"]
 video_exts = [".mp4", ".mkv", ".avi", ".mov", ".flv", ".wmv"]
 
 
@@ -59,9 +54,6 @@ def video2clips(input_file: str, output_dir: str, audio_fps: int, length: int, b
             start_time = max_start / audio_fps + skip
             end_time = max_end / audio_fps + skip
             clip = video.subclipped(max_start / audio_fps, max_end / audio_fps)
-
-            # Convert clip to the desired format
-            # clip = clip.resized((target_width, target_height))  # Correct resize method
 
             # Calculate average audio volume of clip
             audio_clip = clip.audio.to_soundarray(fps=audio_fps)
@@ -117,7 +109,6 @@ def folder2clips(input_folder: str, output_dir: str, audio_fps: int, length: int
     filenames = os.listdir(input_folder)
     counter = 1
     for filename in filenames:
-        # if filename.endswith(".mp4"):
         if any(filename.endswith(ext) for ext in video_exts):
             input_file = os.path.join(input_folder, filename)
             print(f"\n{counter}/{len(filenames)}", colored(input_file, 'cyan'), end=" ")
