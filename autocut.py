@@ -4,7 +4,7 @@ import argparse
 import numpy as np
 from termcolor import colored
 from moviepy import VideoFileClip
-
+from functions import *
 
 """
 - TODO: paralel processing
@@ -115,16 +115,9 @@ def folder2clips(input_folder: str, output_dir: str, audio_fps: int, length: int
             video2clips(input_file, output_dir, audio_fps, length, buffer, count, preset, skip)
             counter += 1
 
-
-def get_all_subfolders_recursive(input_folder: str):
-    """ Recursively get all subfolders in the input folder """
-    return [os.path.join(root, d) for root, dirs, _ in os.walk(input_folder) for d in dirs]
-
-
 def folder2clips_recursive(input_folder: str, output_dir: str, audio_fps: int, length: int, buffer: int, count: int, preset: str, skip: int):
     """ Process all subfolders recursively """
-    input_folders = get_all_subfolders_recursive(input_folder)
-    np.random.shuffle(input_folders)
+    input_folders = get_all_subfolders_recursive(input_folder, randomize=True)
 
     for subfolder in input_folders:
         print(colored(f"\nProcessing subfolder: {subfolder}", 'blue'))
