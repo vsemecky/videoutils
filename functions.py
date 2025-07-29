@@ -20,8 +20,9 @@ def get_all_subfolders_recursive(input_folder: str, randomize: bool = True):
         np.random.shuffle(folders)
     return folders
 
-def get_interesting_video_parts(input_file: str, audio_fps: int, length: int, buffer: int, count: int, skip: int) -> list[tuple[float, float]]:
+def get_interesting_video_parts(input_file: str, length: int, buffer: int, count: int, skip: int) -> list[tuple[float, float]]:
     """Vrátí seznam časových rozsahů (start, end) nejzajímavějších částí podle audio RMS, začíná od `skip`."""
+    audio_fps = 44100
     video = VideoFileClip(input_file).subclipped(skip)
     audio = video.audio.to_soundarray(fps=audio_fps)
     video.close()
@@ -44,12 +45,12 @@ def get_interesting_video_parts(input_file: str, audio_fps: int, length: int, bu
 
         start_time = max_start / audio_fps + skip
         end_time = max_end / audio_fps + skip
-        ranges.append((start_time, end_time))
+        ranges.append((int(start_time), int(end_time)))
 
         buffer_start = max(max_start - buffer_length, 0)
         buffer_end = min(max_end + buffer_length, len(window_sum))
         window_sum[buffer_start:buffer_end] = 0
 
-    print(colored(f"Interesting parts: {len(ranges)}\n", 'green'))
+    print(colored(f"{len(ranges)} interesting parts:", 'green'), ranges)
 
     return ranges
