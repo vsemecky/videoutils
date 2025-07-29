@@ -12,11 +12,6 @@ from functions import *
 - TODO: Skip if there is same clip (filename and timing) in `negative` folder
 """
 
-negative_folder = "~/SSD2/PROJECTX/data/negative"
-negative_keywords = ["Films", "Compilations", "Guide"]
-video_exts = [".mp4", ".mkv", ".avi", ".mov", ".flv", ".wmv"]
-
-
 def video2clips(input_file: str, output_dir: str, audio_fps: int, length: int, buffer: int, count: int, preset: str, skip: int):
     try:
 
@@ -29,73 +24,37 @@ def video2clips(input_file: str, output_dir: str, audio_fps: int, length: int, b
             print(colored("SKIPPING:", 'yellow'), f"{len(existing_files)} clips exists")
             return
 
-        # Load video/audio
-        video = VideoFileClip(input_file).subclipped(skip)
-        audio = video.audio.to_soundarray(fps=audio_fps)
+        ranges = get_interesting_video_parts(input_file=input_file, audio_fps=audio_fps,
+                                             length=length, buffer=buffer, count=count, skip=skip)
 
-        # Calculate RMS
-        rms = np.sqrt(np.mean(audio ** 2, axis=1))
+        if not ranges:
+            print(colored("NO INTERESTING PARTS FOUND", 'yellow'))
+            return
 
-        # Determine the number of samples corresponding to the desired length
-        window_length = length * audio_fps  # number of samples for the desired length
-        buffer_length = buffer * audio_fps  # number of samples for the buffer
+        video = VideoFileClip(input_file)
 
-        # Calculate RMS values for windows
-        cumsum = np.cumsum(np.concatenate([[0], rms]))
-        window_sum = cumsum[window_length:] - cumsum[:-window_length]
+        for start_time, end_time in ranges:
+            clip = video.subclipped(start_time, end_time)
 
-        # Find the interesting parts
-        for i in range(count):
-            # Find the window with the maximum RMS sum
-            max_start = np.argmax(window_sum)
-            max_end = max_start + window_length
-
-            # Extract the part
-            start_time = max_start / audio_fps + skip
-            end_time = max_end / audio_fps + skip
-            clip = video.subclipped(max_start / audio_fps, max_end / audio_fps)
-
-            # Calculate average audio volume of clip
-            audio_clip = clip.audio.to_soundarray(fps=audio_fps)
-            avg_volume = np.mean(np.sqrt(np.mean(audio_clip ** 2, axis=1)))
-            avg_volume = int(avg_volume * 1000)  # Convert to percentage
-            avg_volume = min(max(avg_volume, 0), 100)  # Clamp to [0, 100]
-
-            # Calculate median audio volume of clip
-            median_volume = np.median(np.sqrt(np.mean(audio_clip ** 2, axis=1)))
-            median_volume = int(median_volume * 1000)  # Convert to percentage
-            median_volume = min(max(median_volume, 0), 100)  # Clamp to [0, 100]
-
-            # Define output path
-            output_path = os.path.join(output_dir, f"{filename_slug} {int(start_time):03}-{int(end_time):03}s {clip.w}x{clip.h}x{int(clip.fps)} avg{avg_volume} med{median_volume}.mp4")
+            output_path = os.path.join(
+                output_dir,
+                f"{filename_slug} {clip.w}x{clip.h}x{int(clip.fps)} {int(start_time):03}-{int(end_time):03}s.mp4"
+            )
             print("\n", colored(output_path, 'white'))
 
-            # Skip generation if file already exists
             if os.path.exists(output_path):
                 print(colored(f"Skipping {output_path}, file already exists", 'yellow'))
             else:
-                # Save the resulting clip
                 clip.write_videofile(output_path, preset=preset, fps=video.fps)
-            
-            # Close the clip to release memory
-            clip.close()
 
-            # Set the window and buffer area to zero to avoid re-selection
-            buffer_start = max(max_start - buffer_length, 0)
-            buffer_end = min(max_end + buffer_length, len(window_sum))
-            window_sum[buffer_start:buffer_end] = 0
+            clip.close()
 
     except Exception as e:
         print(colored("Error:", 'red'), f"Error processing {input_file}: {e}")
-    
+
     finally:
-        # Ensure resources are cleaned up
         if 'video' in locals():
             video.close()
-        if 'audio' in locals():
-            del audio
-        if 'clip' in locals():
-            clip.close()
         gc.collect()
 
 
