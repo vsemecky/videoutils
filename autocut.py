@@ -12,7 +12,7 @@ from functions import *
 - TODO: Skip if there is same clip (filename and timing) in `negative` folder
 """
 
-def video2clips(input_file: str, output_dir: str, audio_fps: int, length: int, buffer: int, count: int, preset: str, skip: int):
+def video2clips(input_file: str, output_dir: str, length: int, buffer: int, count: int, preset: str, skip: int):
     try:
 
         # original filename without extension
@@ -24,8 +24,7 @@ def video2clips(input_file: str, output_dir: str, audio_fps: int, length: int, b
             print(colored("SKIPPING:", 'yellow'), f"{len(existing_files)} clips exists")
             return
 
-        ranges = get_interesting_video_parts(input_file=input_file, audio_fps=audio_fps,
-                                             length=length, buffer=buffer, count=count, skip=skip)
+        ranges = get_interesting_video_parts(input_file=input_file, length=length, buffer=buffer, count=count, skip=skip)
 
         if not ranges:
             print(colored("NO INTERESTING PARTS FOUND", 'yellow'))
@@ -58,7 +57,7 @@ def video2clips(input_file: str, output_dir: str, audio_fps: int, length: int, b
         gc.collect()
 
 
-def folder2clips(input_folder: str, output_dir: str, audio_fps: int, length: int, buffer: int, count: int, preset: str, skip: int):
+def folder2clips(input_folder: str, output_dir: str, length: int, buffer: int, count: int, preset: str, skip: int):
     # Skip if input_folder contains negative keywords
     if any(keyword in input_folder for keyword in negative_keywords):
         print(colored(f"Skipping folder: {input_folder} (contains negative keywords)", 'yellow'))
@@ -71,12 +70,15 @@ def folder2clips(input_folder: str, output_dir: str, audio_fps: int, length: int
         if any(filename.endswith(ext) for ext in video_exts):
             input_file = os.path.join(input_folder, filename)
             print(f"\n{counter}/{len(filenames)}", colored(input_file, 'cyan'), end=" ")
-            video2clips(input_file, output_dir, audio_fps, length, buffer, count, preset, skip)
+            video2clips(input_file, output_dir, length, buffer, count, preset, skip)
             counter += 1
 
-def folder2clips_recursive(input_folder: str, output_dir: str, audio_fps: int, length: int, buffer: int, count: int, preset: str, skip: int):
+def folder2clips_recursive(input_folder: str, output_dir: str, length: int, buffer: int, count: int, preset: str, skip: int):
     """ Process all subfolders recursively """
     input_folders = get_all_subfolders_recursive(input_folder, randomize=True)
+
+    # Append output_dir as a first to input_folders
+    input_folders.insert(0, input_folder)
 
     for subfolder in input_folders:
         print(colored(f"\nProcessing subfolder: {subfolder}", 'blue'))
@@ -85,7 +87,7 @@ def folder2clips_recursive(input_folder: str, output_dir: str, audio_fps: int, l
         subfolder_relative = os.path.relpath(subfolder, input_folder)
         output_dir_relative = os.path.join(output_dir, subfolder_relative)
 
-        folder2clips(input_folder=subfolder, output_dir=output_dir_relative, audio_fps=audio_fps, length=length,
+        folder2clips(input_folder=subfolder, output_dir=output_dir_relative, length=length,
                      buffer=buffer, count=count, preset=preset, skip=skip)
 
 def get_args():
@@ -94,7 +96,6 @@ def get_args():
     parser.add_argument("--input", type=str, default=".", help="Input video file OR directory")
     parser.add_argument("--output", type=str, default='./clips', help="Output directory")
     parser.add_argument("--recursive", action='store_true', help="Process all files in subdirectories")
-    parser.add_argument("--audio-fps", type=int, default=44100, help="Audio FPS")
     parser.add_argument("--length", type=int, default=10, help="Length of the interesting part in seconds")
     parser.add_argument("--buffer", type=int, default=30, help="Buffer between selected parts in seconds")
     parser.add_argument("--count", type=int, default=2, help="Number of interesting parts to find")
@@ -108,12 +109,12 @@ if __name__ == '__main__':
 
     if os.path.isdir(args.input):
         if args.recursive:
-            folder2clips_recursive(input_folder=args.input, output_dir=args.output, audio_fps=args.audio_fps,
+            folder2clips_recursive(input_folder=args.input, output_dir=args.output,
                                    length=args.length, buffer=args.buffer, count=args.count, preset=args.preset,
                                    skip=args.skip)
         else:
-            folder2clips(input_folder=args.input, output_dir=args.output, audio_fps=args.audio_fps, length=args.length,
+            folder2clips(input_folder=args.input, output_dir=args.output, length=args.length,
                         buffer=args.buffer, count=args.count, preset=args.preset, skip=args.skip)
     else:
-        video2clips(input_file=args.input, output_dir=args.output, audio_fps=args.audio_fps, length=args.length,
+        video2clips(input_file=args.input, output_dir=args.output, length=args.length,
                     buffer=args.buffer, count=args.count, preset=args.preset, skip=args.skip)

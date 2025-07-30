@@ -22,10 +22,9 @@ def get_all_subfolders_recursive(input_folder: str, randomize: bool = True):
 
 def get_interesting_video_parts(input_file: str, length: int, buffer: int, count: int, skip: int) -> list[tuple[float, float]]:
     """Vrátí seznam časových rozsahů (start, end) nejzajímavějších částí podle audio RMS, začíná od `skip`."""
-    audio_fps = 44100
-    video = VideoFileClip(input_file).subclipped(skip)
-    audio = video.audio.to_soundarray(fps=audio_fps)
-    video.close()
+    audio_fps = 24000
+
+    audio = VideoFileClip(input_file).subclipped(skip).audio.to_soundarray(fps=audio_fps)
 
     rms = np.sqrt(np.mean(audio ** 2, axis=1))
 
