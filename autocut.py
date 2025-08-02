@@ -33,20 +33,16 @@ def video2clips(input_file: str, output_dir: str, length: int, buffer: int, coun
         video = VideoFileClip(input_file)
 
         for start_time, end_time in ranges:
-            clip = video.subclipped(start_time, end_time)
-
             output_path = os.path.join(
                 output_dir,
-                f"{filename_slug} {clip.w}x{clip.h}x{int(clip.fps)} {int(start_time):03}-{int(end_time):03}s.mp4"
+                f"{filename_slug} {video.w}x{video.h}x{int(video.fps)} {int(start_time):03}-{int(end_time):03}s.mp4"
             )
             print("\n", colored(output_path, 'white'))
 
             if os.path.exists(output_path):
                 print(colored(f"Skipping {output_path}, file already exists", 'yellow'))
             else:
-                clip.write_videofile(output_path, preset=preset, fps=video.fps)
-
-            clip.close()
+                video.subclipped(start_time, end_time).write_videofile(output_path, preset=preset)
 
     except Exception as e:
         print(colored("Error:", 'red'), f"Error processing {input_file}: {e}")
