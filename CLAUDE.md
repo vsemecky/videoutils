@@ -1,0 +1,83 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## Setup
+
+```bash
+pip install -r requirements.txt
+# Also requires ffmpeg on PATH (used by moviepy and called directly via subprocess)
+# guiclips.py additionally requires python-vlc and tkinter
+```
+
+## Running the scripts
+
+```bash
+# Extract interesting clips from a single video or directory
+python autocut.py --input video.mp4 --output ./clips
+python autocut.py --input ./videos --output ./clips --recursive
+
+# Generate XSPF playlist from a folder (finds interesting parts but doesn't export clips)
+python playlist.py --input ./videos --output ./clips
+
+# Concatenate clips in random order (no re-encoding, clips must share codec/resolution)
+python concat.py --input ./clips --output ./output.mp4
+
+# Concatenate clips with transcoding to a uniform resolution/framerate
+python concat-with-transcoding.py --input ./clips --output ./output.mp4 --resolution 1920x1080 --framerate 30
+
+# GUI video player for browsing and manually clipping videos (run from directory containing clips)
+python guiclips.py
+
+# Create a horizontally scrolling composite video from multiple clips
+# scroll.py has hardcoded input/output paths — edit them directly before running
+python scroll.py
+```
+
+## Architecture
+
+The codebase is a collection of standalone video processing scripts built on **moviepy** and **ffmpeg**.
+
+### Core module
+
+**`functions.py`** — shared utilities imported by `autocut.py` and `playlist.py`:
+- `get_interesting_video_parts()` — the main algorithm: extracts audio as a waveform, computes per-sample RMS, then uses a sliding-window cumulative sum to find the N loudest non-overlapping windows. Returns `(start, end)` tuples in seconds. The `buffer` param prevents selected windows from being too close together.
+- `get_all_subfolders_recursive()` — folder walker used for recursive processing.
+- `video_exts` — shared list of supported extensions.
+- `negative_folder` — hardcoded path to a folder of rejected clips; clips already present there are skipped during export.
+
+### Script responsibilities
+
+| Script | Purpose |
+|--------|---------|
+| `autocut.py` | Full pipeline: find interesting parts → export clips as `.mp4` files. Skips files that already have enough clips in output dir or exist in the negative folder. |
+| `playlist.py` | Like `autocut.py` but only finds interesting parts without writing clip files (incomplete/in-progress). |
+| `concat.py` | Shuffle + concat clips via ffmpeg `-c copy` (lossless, requires matching codec). |
+| `concat-with-transcoding.py` | Transcode each clip to a uniform resolution/fps before concatenating. |
+| `guiclips.py` | Tkinter+VLC fullscreen player; press F1/F2 to cut a clip around current position, F12 to concat all clips. |
+| `scroll.py` | Composite multiple clips side-by-side and animate them scrolling horizontally. Paths are hardcoded. |
+
+### Output filename convention (autocut.py)
+
+Clips are named: `{source_filename} {width}x{height}x{fps} {start:03}-{end:03}s.mp4`
+
+Example: `MyVideo 1920x1080x30 045-055s.mp4`
+
+This encoding allows `autocut.py` to detect existing clips and skip re-processing a source file that already has `count` clips exported.
+
+### Key parameters (autocut.py / playlist.py)
+
+| Param | Default | Meaning |
+|-------|---------|---------|
+| `--length` | 10 | Duration of each extracted clip (seconds) |
+| `--buffer` | 30 | Minimum gap between clip start points |
+| `--count` | 2 | Max number of clips to extract per source file |
+| `--skip` | 30 | Seconds to skip at the start of each source file |
+| `--preset` | medium | ffmpeg encoding preset |
+
+## Committing to Git
+- Use commit messages in the same style as those in the Git history
+- Use brief, clear, one line commit messages in English
+- Commit changes in logical chunks that are related to each other.
+- Split unrelated changes into multiple commits.
+- Commit messages should be approved manually
