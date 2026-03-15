@@ -2,6 +2,7 @@ import os
 import random
 import argparse
 import subprocess
+import tempfile
 
 def get_args():
     parser = argparse.ArgumentParser(formatter_class=argparse.ArgumentDefaultsHelpFormatter)
@@ -21,21 +22,20 @@ def main():
     random.shuffle(video_files)
 
     print(f"Found {len(video_files)} video files. Concatenating them in random order...")
-    concat_list_path = os.path.join(args.input, "concat.txt")
-    with open(concat_list_path, "w") as concat_file:
-        for filename in video_files:
-            input_path = os.path.join(args.input, filename)
-            # escape 'single quotes in filenames for ffmpeg
-            input_path = input_path.replace("'", "'\\''")
-            concat_file.write(f"file '{input_path}'\n")
+    with tempfile.TemporaryDirectory() as tempdir:
+        concat_list_path = os.path.join(tempdir, "concat.txt")
+        with open(concat_list_path, "w") as concat_file:
+            for filename in video_files:
+                input_path = os.path.join(args.input, filename)
+                # escape 'single quotes in filenames for ffmpeg
+                input_path = input_path.replace("'", "'\\''")
+                concat_file.write(f"file '{input_path}'\n")
 
-    print(f"Concat file created at: {concat_list_path}")
-
-    print("Concatenating clips...")
-    result = subprocess.run([
-        "ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", concat_list_path,
-        "-c", "copy", args.output
-    ], text=True, capture_output=True)
+        print("Concatenating clips...")
+        result = subprocess.run([
+            "ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", concat_list_path,
+            "-c", "copy", args.output
+        ], text=True, capture_output=True)
 
     if result.returncode != 0:
         print("Chyba při spouštění ffmpeg:")
