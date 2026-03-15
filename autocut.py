@@ -12,6 +12,10 @@ from functions import *
 - TODO: Skip if there is same clip (filename and timing) in `negative` folder
 """
 
+negative_keywords = ["Films", "Compilations", "Guide"]
+
+
+
 def video2clips(input_file: str, output_dir: str, length: int, buffer: int, count: int, preset: str, skip: int):
     try:
 
@@ -39,8 +43,13 @@ def video2clips(input_file: str, output_dir: str, length: int, buffer: int, coun
             )
             print("\n", colored(output_path, 'white'))
 
+            # Path to same file but in negative folder
+            negative_file_path = os.path.join(negative_folder, os.path.basename(output_path))
+
             if os.path.exists(output_path):
                 print(colored(f"Skipping {output_path}, file already exists", 'yellow'))
+            elif os.path.exists(negative_file_path):
+                print(colored(f"Skipping {output_path}, file exists in NEGATIVE folder", 'light_yellow'))
             else:
                 video.subclipped(start_time, end_time).write_videofile(output_path, preset=preset)
 

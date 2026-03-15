@@ -9,9 +9,16 @@ from moviepy import VideoFileClip
 
 # Define constants for video processing
 video_exts = [".mp4", ".mkv", ".avi", ".mov", ".flv", ".wmv"]
-negative_folder = "~/SSD2/PROJECTX/data/negative"
-negative_keywords = ["Films", "Compilations", "Guide"]
+negative_folder = "/home/vojta/SSD2/PROJECTX/data/negative"
 
+
+# def is_negative_file(filename: str) -> bool:
+#     """Check if the file is in the negative folder"""
+#     filename_without_path = os.path.basename(filename)
+
+
+
+#     return False
 
 def get_all_subfolders_recursive(input_folder: str, randomize: bool = True):
     """ Recursively get all subfolders in the input folder """
@@ -22,7 +29,7 @@ def get_all_subfolders_recursive(input_folder: str, randomize: bool = True):
 
 def get_interesting_video_parts(input_file: str, length: int, buffer: int, count: int, skip: int) -> list[tuple[float, float]]:
     """Vrátí seznam časových rozsahů (start, end) nejzajímavějších částí podle audio RMS, začíná od `skip`."""
-    audio_fps = 24000
+    audio_fps = 44100
 
     audio = VideoFileClip(input_file).subclipped(skip).audio.to_soundarray(fps=audio_fps)
 
