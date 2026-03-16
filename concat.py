@@ -26,7 +26,7 @@ def main():
         concat_list_path = os.path.join(tempdir, "concat.txt")
         with open(concat_list_path, "w") as concat_file:
             for filename in video_files:
-                input_path = os.path.join(args.input, filename)
+                input_path = os.path.abspath(os.path.join(args.input, filename))
                 # escape 'single quotes in filenames for ffmpeg
                 input_path = input_path.replace("'", "'\\''")
                 concat_file.write(f"file '{input_path}'\n")
