@@ -8,6 +8,7 @@ def get_args():
     parser = argparse.ArgumentParser(formatter_class=argparse.ArgumentDefaultsHelpFormatter)
     parser.add_argument("--input", type=str, default=".", help="Input directory with video clips")
     parser.add_argument("--output", type=str, default="./output.mp4", help="Output video file")
+    parser.add_argument("--sort", type=str, default="random", choices=["random", "alpha"], help="Sort order for clips")
     return parser.parse_args()
 
 def main():
@@ -19,9 +20,14 @@ def main():
         print("V adresáři nejsou žádné video soubory.")
         return
 
-    random.shuffle(video_files)
+    if args.sort == "alpha":
+        video_files.sort()
+    else:
+        random.shuffle(video_files)
 
-    print(f"Found {len(video_files)} video files. Concatenating them in random order...")
+    print(f"Found {len(video_files)} video files. Concatenating them in {args.sort} order:")
+    for i, f in enumerate(video_files, 1):
+        print(f"  {i}. {f}")
     with tempfile.TemporaryDirectory() as tempdir:
         concat_list_path = os.path.join(tempdir, "concat.txt")
         with open(concat_list_path, "w") as concat_file:

@@ -20,8 +20,8 @@ python autocut.py --input ./videos --output ./clips --recursive
 # Generate XSPF playlist from a folder (finds interesting parts but doesn't export clips)
 python playlist.py --input ./videos --output ./clips
 
-# Concatenate clips in random order (no re-encoding, clips must share codec/resolution)
-python concat.py --input ./clips --output ./output.mp4
+# Concatenate clips in random or alphabetical order (no re-encoding, clips must share codec/resolution)
+python concat.py --input ./clips --output ./output.mp4 [--sort random|alpha]
 
 # Concatenate clips with transcoding to a uniform resolution/framerate
 python concat-with-transcoding.py --input ./clips --output ./output.mp4 --resolution 1920x1080 --framerate 30
@@ -52,7 +52,7 @@ The codebase is a collection of standalone video processing scripts built on **m
 |--------|---------|
 | `autocut.py` | Full pipeline: find interesting parts → export clips as `.mp4` files. Skips files that already have enough clips in output dir or exist in the negative folder. |
 | `playlist.py` | Like `autocut.py` but only finds interesting parts without writing clip files (incomplete/in-progress). |
-| `concat.py` | Shuffle + concat clips via ffmpeg `-c copy` (lossless, requires matching codec). |
+| `concat.py` | Sort (random or alpha) + concat clips via ffmpeg `-c copy` (lossless, requires matching codec). |
 | `concat-with-transcoding.py` | Transcode each clip to a uniform resolution/fps before concatenating. |
 | `guiclips.py` | Tkinter+VLC fullscreen player; press F1/F2 to cut a clip around current position, F12 to concat all clips. |
 | `scroll.py` | Composite multiple clips side-by-side and animate them scrolling horizontally. Paths are hardcoded. |
