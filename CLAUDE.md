@@ -17,8 +17,8 @@ pip install -r requirements.txt
 python autocut.py --input video.mp4 --output ./clips
 python autocut.py --input ./videos --output ./clips --recursive
 
-# Generate XSPF playlist from a folder (finds interesting parts but doesn't export clips)
-python playlist.py --input ./videos --output ./clips
+# Generate an M3U playlist (VLC start/stop times) from a folder, without exporting clips
+python playlist.py --input ./videos --output ./playlist.m3u --recursive
 
 # Concatenate clips in random or alphabetical order (no re-encoding, clips must share codec/resolution)
 python concat.py --input ./clips --output ./output.mp4 [--sort random|alpha]
@@ -51,7 +51,7 @@ The codebase is a collection of standalone video processing scripts built on **m
 | Script | Purpose |
 |--------|---------|
 | `autocut.py` | Full pipeline: find interesting parts → export clips as `.mp4` files. Skips files that already have enough clips in output dir or exist in the negative folder. |
-| `playlist.py` | Like `autocut.py` but only finds interesting parts without writing clip files (incomplete/in-progress). |
+| `playlist.py` | Like `autocut.py` but instead of exporting `.mp4` clips, writes an `.m3u` playlist with `#EXTVLCOPT:start-time`/`stop-time` entries pointing at the source files. |
 | `concat.py` | Sort (random or alpha) + concat clips via ffmpeg `-c copy` (lossless, requires matching codec). |
 | `concat-with-transcoding.py` | Transcode each clip to a uniform resolution/fps before concatenating. |
 | `guiclips.py` | Tkinter+VLC fullscreen player; press F1/F2 to cut a clip around current position, F12 to concat all clips. |
