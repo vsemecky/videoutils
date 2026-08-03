@@ -74,6 +74,7 @@ def folder2clips(input_folder: str, output_dir: str, length: int, buffer: int, c
     for filename in filenames:
         if any(filename.endswith(ext) for ext in video_exts):
             input_file = os.path.join(input_folder, filename)
+            print("Input file '" + input_file + "'")
             print(f"\n{counter}/{len(filenames)}", colored(input_file, 'cyan'), end=" ")
             video2clips(input_file, output_dir, length, buffer, count, preset, skip)
             counter += 1
