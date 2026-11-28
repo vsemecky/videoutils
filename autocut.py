@@ -64,7 +64,7 @@ def video2clips(input_file: str, output_dir: str, length: int, buffer: int, coun
 
 def folder2clips(input_folder: str, output_dir: str, length: int, buffer: int, count: int, preset: str, skip: int):
     # Skip if input_folder contains negative keywords
-    if any(keyword in input_folder for keyword in negative_keywords):
+    if any(keyword.lower() in input_folder.lower() for keyword in negative_keywords):
         print(colored(f"Skipping folder: {input_folder} (contains negative keywords)", 'yellow'))
         return
 
