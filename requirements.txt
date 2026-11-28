@@ -1,2 +1,4 @@
 moviepy>=2.1.2
+numpy
+python-vlc
 termcolor
