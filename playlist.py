@@ -27,48 +27,90 @@ def append_playlist_entries(output_file: str, input_file: str, ranges: list[tupl
             f.write(f"{rel_path}\n\n")
 
 
-def video2playlist(input_file: str, output_file: str, length: int, buffer: int, count: int, skip: int):
+def write_entries(output_file: str, input_file: str, ranges: list[tuple[float, float]], initialized: set):
+    """ Write entries to output_file, creating it with the M3U header on the first write """
+    if output_file not in initialized:
+        os.makedirs(os.path.dirname(os.path.abspath(output_file)), exist_ok=True)
+        with open(output_file, 'w', encoding='utf-8') as f:
+            f.write("#EXTM3U\n\n")
+        initialized.add(output_file)
+    append_playlist_entries(output_file, input_file, ranges)
+
+
+def video2playlist(input_file: str, length: int, buffer: int, count: int, skip: int) -> list[tuple[float, float]]:
+    """ Return the interesting ranges of input_file (empty list on error or nothing found) """
     try:
         ranges = get_interesting_video_parts(input_file=input_file, length=length, buffer=buffer, count=count, skip=skip)
-
         if not ranges:
             print(colored("NO INTERESTING PARTS FOUND", 'yellow'))
-            return
-
-        append_playlist_entries(output_file, input_file, ranges)
+            return []
+        return ranges
 
     except Exception as e:
         print(colored("Error:", 'red'), f"Error processing {input_file}: {e}")
+        return []
 
     finally:
         gc.collect()
 
 
+def get_video_files(input_folder: str) -> list[str]:
+    """ Video files directly in input_folder """
+    return [os.path.join(input_folder, filename) for filename in os.listdir(input_folder)
+            if any(filename.endswith(ext) for ext in video_exts)]
+
+
+def is_negative_folder(folder: str) -> bool:
+    if any(keyword.lower() in folder.lower() for keyword in negative_keywords):
+        print(colored(f"Skipping folder: {folder} (contains negative keywords)", 'yellow'))
+        return True
+    return False
+
+
 def folder2playlist(input_folder: str, output_file: str, length: int, buffer: int, count: int, skip: int):
-    # Skip if input_folder contains negative keywords
-    if any(keyword in input_folder for keyword in negative_keywords):
-        print(colored(f"Skipping folder: {input_folder} (contains negative keywords)", 'yellow'))
+    if is_negative_folder(input_folder):
         return
 
-    filenames = os.listdir(input_folder)
-    counter = 1
-    for filename in filenames:
-        if any(filename.endswith(ext) for ext in video_exts):
-            input_file = os.path.join(input_folder, filename)
-            print(f"\n{counter}/{len(filenames)}", colored(input_file, 'cyan'), end=" ")
-            video2playlist(input_file, output_file, length, buffer, count, skip)
-            counter += 1
+    input_files = get_video_files(input_folder)
+    for counter, input_file in enumerate(input_files, 1):
+        print(f"\n{counter}/{len(input_files)}", colored(input_file, 'cyan'), end=" ")
+        ranges = video2playlist(input_file, length, buffer, count, skip)
+        if ranges:
+            append_playlist_entries(output_file, input_file, ranges)
+
+
+def playlist_paths_for_folder(folder: str, root_folder: str, root_output: str) -> list[str]:
+    """ Playlists of folder and all its ancestors up to root_folder (root uses root_output) """
+    folder = os.path.abspath(folder)
+    root_folder = os.path.abspath(root_folder)
+    paths = []
+    while folder != root_folder:
+        paths.append(default_output_path(folder))
+        folder = os.path.dirname(folder)
+    paths.append(root_output)
+    return paths
 
 
 def folder2playlist_recursive(input_folder: str, output_file: str, length: int, buffer: int, count: int, skip: int):
-    """ Process all subfolders recursively """
+    """ Create a playlist for every folder in the tree, containing all videos in its subtree """
     input_folders = get_all_subfolders_recursive(input_folder, randomize=True)
     input_folders.insert(0, input_folder)
+    initialized = set()
 
     for subfolder in input_folders:
+        if is_negative_folder(subfolder):
+            continue
         print(colored(f"\nProcessing subfolder: {subfolder}", 'blue'))
-        folder2playlist(input_folder=subfolder, output_file=output_file, length=length,
-                         buffer=buffer, count=count, skip=skip)
+        input_files = get_video_files(subfolder)
+        playlists = playlist_paths_for_folder(subfolder, input_folder, output_file)
+        for counter, input_file in enumerate(input_files, 1):
+            print(f"\n{counter}/{len(input_files)}", colored(input_file, 'cyan'), end=" ")
+            ranges = video2playlist(input_file, length, buffer, count, skip)
+            if ranges:
+                for playlist in playlists:
+                    write_entries(playlist, input_file, ranges, initialized)
+
+    return initialized
 
 
 def get_args():
@@ -100,20 +142,24 @@ if __name__ == '__main__':
     if args.output is None:
         args.output = default_output_path(args.input)
 
-    output_dir = os.path.dirname(os.path.abspath(args.output))
-    os.makedirs(output_dir, exist_ok=True)
-    with open(args.output, 'w', encoding='utf-8') as f:
-        f.write("#EXTM3U\n\n")
-
-    if os.path.isdir(args.input):
-        if args.recursive:
-            folder2playlist_recursive(input_folder=args.input, output_file=args.output,
-                                       length=args.length, buffer=args.buffer, count=args.count, skip=args.skip)
-        else:
-            folder2playlist(input_folder=args.input, output_file=args.output, length=args.length,
-                             buffer=args.buffer, count=args.count, skip=args.skip)
+    if os.path.isdir(args.input) and args.recursive:
+        written = folder2playlist_recursive(input_folder=args.input, output_file=args.output,
+                                            length=args.length, buffer=args.buffer, count=args.count, skip=args.skip)
+        print(colored(f"\n{len(written)} playlists written:", 'green'))
+        for playlist in sorted(written):
+            print(colored(f"  {playlist}", 'green'))
     else:
-        video2playlist(input_file=args.input, output_file=args.output, length=args.length,
-                        buffer=args.buffer, count=args.count, skip=args.skip)
+        os.makedirs(os.path.dirname(os.path.abspath(args.output)), exist_ok=True)
+        with open(args.output, 'w', encoding='utf-8') as f:
+            f.write("#EXTM3U\n\n")
 
-    print(colored(f"\nPlaylist written to {args.output}", 'green'))
+        if os.path.isdir(args.input):
+            folder2playlist(input_folder=args.input, output_file=args.output, length=args.length,
+                            buffer=args.buffer, count=args.count, skip=args.skip)
+        else:
+            ranges = video2playlist(input_file=args.input, length=args.length,
+                                    buffer=args.buffer, count=args.count, skip=args.skip)
+            if ranges:
+                append_playlist_entries(args.output, args.input, ranges)
+
+        print(colored(f"\nPlaylist written to {args.output}", 'green'))
