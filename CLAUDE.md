@@ -5,9 +5,10 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## Setup
 
 ```bash
-pip install -r requirements.txt
+make venv              # creates venv/ and installs requirements.txt (make clean removes it)
+source venv/bin/activate
 # Also requires ffmpeg on PATH (used by moviepy and called directly via subprocess)
-# guiclips.py additionally requires python-vlc and tkinter
+# guiclips.py additionally requires VLC and tkinter (system packages)
 ```
 
 ## Running the scripts
