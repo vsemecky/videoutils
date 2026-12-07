@@ -6,6 +6,7 @@ import os
 import subprocess
 import numpy as np
 from termcolor import colored
+from moviepy.config import FFMPEG_BINARY
 
 # Define constants for video processing
 video_exts = [".mp4", ".mkv", ".avi", ".mov", ".flv", ".wmv"]
@@ -32,7 +33,7 @@ def read_audio(input_file: str, skip: int, audio_fps: int) -> np.ndarray:
     """ Decode the audio from `skip` seconds on as a (samples, 2) float32 array.
     ffmpeg's stderr goes to DEVNULL: moviepy pipes it without reading it, so a damaged file
     that makes ffmpeg log a lot of warnings fills the pipe and deadlocks forever. """
-    cmd = ["ffmpeg", "-nostdin", "-loglevel", "error", "-ss", str(skip), "-i", input_file,
+    cmd = [FFMPEG_BINARY, "-nostdin", "-loglevel", "error", "-ss", str(skip), "-i", input_file,
            "-vn", "-ac", "2", "-ar", str(audio_fps), "-f", "f32le", "-"]
     result = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
                             stdin=subprocess.DEVNULL, timeout=ffmpeg_timeout, check=True)

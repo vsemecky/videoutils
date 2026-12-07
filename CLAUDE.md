@@ -7,7 +7,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ```bash
 make venv              # creates venv/ and installs requirements.txt (make clean removes it)
 source venv/bin/activate
-# Also requires ffmpeg on PATH (used by moviepy and called directly via subprocess)
+# concat*.py require ffmpeg on PATH; functions.py uses moviepy's bundled binary (moviepy.config.FFMPEG_BINARY)
 # guiclips.py additionally requires VLC and tkinter (system packages)
 ```
 
