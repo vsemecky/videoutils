@@ -73,7 +73,7 @@ def folder2playlist(input_folder: str, output_file: str, length: int, buffer: in
 
     input_files = get_video_files(input_folder)
     for counter, input_file in enumerate(input_files, 1):
-        print(f"\n{counter}/{len(input_files)}", colored(input_file, 'cyan'), end=" ")
+        print(f"\n{counter}/{len(input_files)}", colored(input_file, 'cyan'), end=" ", flush=True)
         ranges = video2playlist(input_file, length, buffer, count, skip)
         if ranges:
             append_playlist_entries(output_file, input_file, ranges)
@@ -104,7 +104,7 @@ def folder2playlist_recursive(input_folder: str, output_file: str, length: int, 
         input_files = get_video_files(subfolder)
         playlists = playlist_paths_for_folder(subfolder, input_folder, output_file)
         for counter, input_file in enumerate(input_files, 1):
-            print(f"\n{counter}/{len(input_files)}", colored(input_file, 'cyan'), end=" ")
+            print(f"\n{counter}/{len(input_files)}", colored(input_file, 'cyan'), end=" ", flush=True)
             ranges = video2playlist(input_file, length, buffer, count, skip)
             if ranges:
                 for playlist in playlists:
