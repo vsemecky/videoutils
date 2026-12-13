@@ -39,7 +39,7 @@ python scroll.py
 
 ## Architecture
 
-The codebase is a collection of standalone video processing scripts built on **moviepy** and **ffmpeg**, plus two general utilities (`duplicities.py`, `pdfconcat.py`) whose UI strings and comments are in Czech.
+The codebase is a collection of standalone video processing scripts built on **moviepy** and **ffmpeg**, plus `duplicities.py` (works on any files, but is used only to find duplicate videos) and the unrelated `pdfconcat.py`. UI strings and comments of these two are in Czech.
 
 ### Core module
 

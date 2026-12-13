@@ -1,8 +1,8 @@
 # videoutils
 
 A set of standalone Python scripts for working with video, built on [moviepy](https://zulko.github.io/moviepy/) and [ffmpeg](https://ffmpeg.org/).
-They find the most interesting (loudest) parts of videos, export them as clips or as a VLC playlist, and join clips together.
-Two general file utilities are included as well: finding duplicate files and merging PDFs.
+They find the most interesting (loudest) parts of videos, export them as clips or as a VLC playlist, join clips together, and find duplicate videos.
+A small script for merging PDFs is included as well.
 
 ## Requirements
 
@@ -27,7 +27,7 @@ source venv/bin/activate
 | `playlist.py` | Finds the same parts but writes an `.m3u` playlist with VLC start/stop times instead of exporting clips. |
 | `concat.py` | Joins clips in random or alphabetical order without re-encoding (clips must share codec and resolution). With `--transcoding`, first converts them to one resolution and frame rate. |
 | `scroll.py` | Puts several clips side by side and scrolls them horizontally. |
-| `duplicities.py` | Finds duplicate files in a folder tree by name or by content. Needs no extra packages. |
+| `duplicities.py` | Finds duplicate videos in a folder tree by name or by content. Works with any files and needs no extra packages. |
 | `pdfconcat.py` | Merges all PDFs in the current folder, in alphabetical order, into one file named after the folder and saved in its parent folder. |
 
 ## Usage
@@ -45,9 +45,9 @@ python playlist.py --input ./videos --output ./playlist.m3u --recursive
 python concat.py --input ./clips --output ./output.mp4 --sort random
 python concat.py --input ./clips --output ./output.mp4 --transcoding --resolution 1920x1080 --framerate 30
 
-# Find duplicate files by name or by content (--json for JSON output)
-python duplicities.py /data --ignore-case
-python duplicities.py /data --by-content
+# Find duplicate videos by name or by content (--json for JSON output)
+python duplicities.py ./videos --ignore-case
+python duplicities.py ./videos --by-content
 
 # Merge all PDFs in the current folder
 python /path/to/videoutils/pdfconcat.py
