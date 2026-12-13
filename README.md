@@ -1,14 +1,13 @@
-# utils
+# videoutils
 
-A set of standalone Python command-line scripts:
-
-- general file utilities in the root folder: finding duplicate files and merging PDFs,
-- video tools in `video/`, built on [moviepy](https://zulko.github.io/moviepy/) and [ffmpeg](https://ffmpeg.org/): they find the most interesting (loudest) parts of videos, export them as clips or as a VLC playlist, and join clips together.
+A set of standalone Python scripts for working with video, built on [moviepy](https://zulko.github.io/moviepy/) and [ffmpeg](https://ffmpeg.org/).
+They find the most interesting (loudest) parts of videos, export them as clips or as a VLC playlist, and join clips together.
+Two general file utilities are included as well: finding duplicate files and merging PDFs.
 
 ## Requirements
 
 - Python 3
-- `ffmpeg` on `PATH` (for `video/concat.py`)
+- `ffmpeg` on `PATH` (for `concat.py`)
 
 ## Installation
 
@@ -24,39 +23,39 @@ source venv/bin/activate
 
 | Script | Purpose |
 |--------|---------|
+| `autocut.py` | Finds the loudest parts of each video and exports them as `.mp4` clips. |
+| `playlist.py` | Finds the same parts but writes an `.m3u` playlist with VLC start/stop times instead of exporting clips. |
+| `concat.py` | Joins clips in random or alphabetical order without re-encoding (clips must share codec and resolution). With `--transcoding`, first converts them to one resolution and frame rate. |
+| `scroll.py` | Puts several clips side by side and scrolls them horizontally. |
 | `duplicities.py` | Finds duplicate files in a folder tree by name or by content. Needs no extra packages. |
 | `pdfconcat.py` | Merges all PDFs in the current folder, in alphabetical order, into one file named after the folder and saved in its parent folder. |
-| `video/autocut.py` | Finds the loudest parts of each video and exports them as `.mp4` clips. |
-| `video/playlist.py` | Finds the same parts but writes an `.m3u` playlist with VLC start/stop times instead of exporting clips. |
-| `video/concat.py` | Joins clips in random or alphabetical order without re-encoding (clips must share codec and resolution). With `--transcoding`, first converts them to one resolution and frame rate. |
-| `video/scroll.py` | Puts several clips side by side and scrolls them horizontally. |
 
 ## Usage
 
 ```bash
+# Export interesting clips from one video or a whole folder tree
+python autocut.py --input video.mp4 --output ./clips
+python autocut.py --input ./videos --output ./clips --recursive
+
+# Write a VLC playlist instead of exporting clips
+# With --recursive, every folder in the tree gets its own playlist
+python playlist.py --input ./videos --output ./playlist.m3u --recursive
+
+# Join clips
+python concat.py --input ./clips --output ./output.mp4 --sort random
+python concat.py --input ./clips --output ./output.mp4 --transcoding --resolution 1920x1080 --framerate 30
+
 # Find duplicate files by name or by content (--json for JSON output)
 python duplicities.py /data --ignore-case
 python duplicities.py /data --by-content
 
 # Merge all PDFs in the current folder
-python /path/to/utils/pdfconcat.py
-
-# Export interesting clips from one video or a whole folder tree
-python video/autocut.py --input video.mp4 --output ./clips
-python video/autocut.py --input ./videos --output ./clips --recursive
-
-# Write a VLC playlist instead of exporting clips
-# With --recursive, every folder in the tree gets its own playlist
-python video/playlist.py --input ./videos --output ./playlist.m3u --recursive
-
-# Join clips
-python video/concat.py --input ./clips --output ./output.mp4 --sort random
-python video/concat.py --input ./clips --output ./output.mp4 --transcoding --resolution 1920x1080 --framerate 30
+python /path/to/videoutils/pdfconcat.py
 ```
 
-`video/scroll.py` has its input and output paths hard-coded; edit them before running.
+`scroll.py` has its input and output paths hard-coded; edit them before running.
 
-### Options for video/autocut.py and video/playlist.py
+### Options for autocut.py and playlist.py
 
 | Option | Default | Meaning |
 |--------|---------|---------|
