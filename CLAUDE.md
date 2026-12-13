@@ -7,7 +7,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ```bash
 make venv              # creates venv/ and installs requirements.txt (make clean removes it)
 source venv/bin/activate
-# concat*.py require ffmpeg on PATH; functions.py uses moviepy's bundled binary (moviepy.config.FFMPEG_BINARY)
+# concat.py requires ffmpeg on PATH; functions.py uses moviepy's bundled binary (moviepy.config.FFMPEG_BINARY)
 ```
 
 ## Running the scripts
@@ -24,7 +24,7 @@ python playlist.py --input ./videos --output ./playlist.m3u --recursive
 python concat.py --input ./clips --output ./output.mp4 [--sort random|alpha]
 
 # Concatenate clips with transcoding to a uniform resolution/framerate
-python concat-with-transcoding.py --input ./clips --output ./output.mp4 --resolution 1920x1080 --framerate 30
+python concat.py --input ./clips --output ./output.mp4 --transcoding --resolution 1920x1080 --framerate 30
 
 # Create a horizontally scrolling composite video from multiple clips
 # scroll.py has hardcoded input/output paths — edit them directly before running
@@ -49,8 +49,7 @@ The codebase is a collection of standalone video processing scripts built on **m
 |--------|---------|
 | `autocut.py` | Full pipeline: find interesting parts → export clips as `.mp4` files. Skips files that already have enough clips in output dir or exist in the negative folder. |
 | `playlist.py` | Like `autocut.py` but instead of exporting `.mp4` clips, writes an `.m3u` playlist with `#EXTVLCOPT:start-time`/`stop-time` entries pointing at the source files. With `--recursive`, writes a playlist for every folder in the tree (`<parent>/<folder>.m3u`, root goes to `--output`) containing all videos in its subtree; each video is analyzed once. |
-| `concat.py` | Sort (random or alpha) + concat clips via ffmpeg `-c copy` (lossless, requires matching codec). |
-| `concat-with-transcoding.py` | Transcode each clip to a uniform resolution/fps before concatenating. |
+| `concat.py` | Sort (random or alpha) + concat clips via ffmpeg `-c copy` (lossless, requires matching codec). With `--transcoding`, transcodes each clip to a uniform `--resolution`/`--framerate` first. |
 | `scroll.py` | Composite multiple clips side-by-side and animate them scrolling horizontally. Paths are hardcoded. |
 
 ### Output filename convention (autocut.py)

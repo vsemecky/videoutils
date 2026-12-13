@@ -24,8 +24,7 @@ source venv/bin/activate
 |--------|---------|
 | `autocut.py` | Finds the loudest parts of each video and exports them as `.mp4` clips. |
 | `playlist.py` | Finds the same parts but writes an `.m3u` playlist with VLC start/stop times instead of exporting clips. |
-| `concat.py` | Joins clips in random or alphabetical order without re-encoding (clips must share codec and resolution). |
-| `concat-with-transcoding.py` | Transcodes clips to one resolution and frame rate, then joins them. |
+| `concat.py` | Joins clips in random or alphabetical order without re-encoding (clips must share codec and resolution). With `--transcoding`, first converts them to one resolution and frame rate. |
 | `scroll.py` | Puts several clips side by side and scrolls them horizontally. |
 
 ## Usage
@@ -41,7 +40,7 @@ python playlist.py --input ./videos --output ./playlist.m3u --recursive
 
 # Join clips
 python concat.py --input ./clips --output ./output.mp4 --sort random
-python concat-with-transcoding.py --input ./clips --output ./output.mp4 --resolution 1920x1080 --framerate 30
+python concat.py --input ./clips --output ./output.mp4 --transcoding --resolution 1920x1080 --framerate 30
 ```
 
 `scroll.py` has its input and output paths hard-coded; edit them before running.
