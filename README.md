@@ -7,7 +7,6 @@ They find the most interesting (loudest) parts of videos, export them as clips o
 
 - Python 3
 - `ffmpeg` on `PATH`
-- For `guiclips.py`: VLC and `tkinter` (`sudo apt install vlc python3-tk`)
 
 ## Installation
 
@@ -27,7 +26,6 @@ source venv/bin/activate
 | `playlist.py` | Finds the same parts but writes an `.m3u` playlist with VLC start/stop times instead of exporting clips. |
 | `concat.py` | Joins clips in random or alphabetical order without re-encoding (clips must share codec and resolution). |
 | `concat-with-transcoding.py` | Transcodes clips to one resolution and frame rate, then joins them. |
-| `guiclips.py` | Fullscreen Tkinter + VLC player for browsing videos and cutting clips by hand. |
 | `scroll.py` | Puts several clips side by side and scrolls them horizontally. |
 
 ## Usage
@@ -44,12 +42,7 @@ python playlist.py --input ./videos --output ./playlist.m3u --recursive
 # Join clips
 python concat.py --input ./clips --output ./output.mp4 --sort random
 python concat-with-transcoding.py --input ./clips --output ./output.mp4 --resolution 1920x1080 --framerate 30
-
-# Browse and cut clips by hand (run in the folder with the videos)
-python guiclips.py
 ```
-
-In `guiclips.py`, press F1 or F2 to cut a clip around the current position and F12 to join all clips.
 
 `scroll.py` has its input and output paths hard-coded; edit them before running.
 

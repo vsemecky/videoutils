@@ -8,7 +8,6 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 make venv              # creates venv/ and installs requirements.txt (make clean removes it)
 source venv/bin/activate
 # concat*.py require ffmpeg on PATH; functions.py uses moviepy's bundled binary (moviepy.config.FFMPEG_BINARY)
-# guiclips.py additionally requires VLC and tkinter (system packages)
 ```
 
 ## Running the scripts
@@ -26,9 +25,6 @@ python concat.py --input ./clips --output ./output.mp4 [--sort random|alpha]
 
 # Concatenate clips with transcoding to a uniform resolution/framerate
 python concat-with-transcoding.py --input ./clips --output ./output.mp4 --resolution 1920x1080 --framerate 30
-
-# GUI video player for browsing and manually clipping videos (run from directory containing clips)
-python guiclips.py
 
 # Create a horizontally scrolling composite video from multiple clips
 # scroll.py has hardcoded input/output paths — edit them directly before running
@@ -55,7 +51,6 @@ The codebase is a collection of standalone video processing scripts built on **m
 | `playlist.py` | Like `autocut.py` but instead of exporting `.mp4` clips, writes an `.m3u` playlist with `#EXTVLCOPT:start-time`/`stop-time` entries pointing at the source files. With `--recursive`, writes a playlist for every folder in the tree (`<parent>/<folder>.m3u`, root goes to `--output`) containing all videos in its subtree; each video is analyzed once. |
 | `concat.py` | Sort (random or alpha) + concat clips via ffmpeg `-c copy` (lossless, requires matching codec). |
 | `concat-with-transcoding.py` | Transcode each clip to a uniform resolution/fps before concatenating. |
-| `guiclips.py` | Tkinter+VLC fullscreen player; press F1/F2 to cut a clip around current position, F12 to concat all clips. |
 | `scroll.py` | Composite multiple clips side-by-side and animate them scrolling horizontally. Paths are hardcoded. |
 
 ### Output filename convention (autocut.py)
