@@ -13,6 +13,12 @@ source venv/bin/activate
 ## Running the scripts
 
 ```bash
+# Find duplicate files by name or content (stdlib only)
+python duplicities.py [dir] [--by-content] [--ignore-case] [--json]
+
+# Merge all PDFs in the current directory into ../<directory name>.pdf (needs PyPDF2)
+python pdfconcat.py
+
 # Extract interesting clips from a single video or directory
 python video/autocut.py --input video.mp4 --output ./clips
 python video/autocut.py --input ./videos --output ./clips --recursive
@@ -33,7 +39,7 @@ python video/scroll.py
 
 ## Architecture
 
-The codebase is a collection of standalone video processing scripts built on **moviepy** and **ffmpeg**.
+The codebase is a collection of standalone CLI scripts. General utilities (`duplicities.py`, `pdfconcat.py`) are in the root; their UI strings and comments are in Czech. Video processing scripts built on **moviepy** and **ffmpeg** are in `video/`.
 
 ### Core module
 
@@ -47,6 +53,8 @@ The codebase is a collection of standalone video processing scripts built on **m
 
 | Script | Purpose |
 |--------|---------|
+| `duplicities.py` | Find duplicate files in a directory tree by name or by SHA-256 content (only files of equal size are hashed). |
+| `pdfconcat.py` | Merge all PDFs in the current directory alphabetically into one file, saved to the parent directory. |
 | `video/autocut.py` | Full pipeline: find interesting parts → export clips as `.mp4` files. Skips files that already have enough clips in output dir or exist in the negative folder. |
 | `video/playlist.py` | Like `autocut.py` but instead of exporting `.mp4` clips, writes an `.m3u` playlist with `#EXTVLCOPT:start-time`/`stop-time` entries pointing at the source files. With `--recursive`, writes a playlist for every folder in the tree (`<parent>/<folder>.m3u`, root goes to `--output`) containing all videos in its subtree; each video is analyzed once. |
 | `video/concat.py` | Sort (random or alpha) + concat clips via ffmpeg `-c copy` (lossless, requires matching codec). With `--transcoding`, transcodes each clip to a uniform `--resolution`/`--framerate` first. |
