@@ -5,7 +5,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## Setup
 
 ```bash
-make venv              # creates venv/ and installs requirements.txt (make clean removes it)
+make venv              # creates venv/ and installs requirements.txt (make clean removes it, plain make = clean + venv)
 source venv/bin/activate
 # video/concat.py requires ffmpeg on PATH; video/functions.py uses moviepy's bundled binary (moviepy.config.FFMPEG_BINARY)
 ```

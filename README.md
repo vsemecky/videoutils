@@ -18,7 +18,7 @@ source venv/bin/activate
 ```
 
 `make venv` creates a virtual environment in `venv/` and installs the packages from `requirements.txt`.
-`make clean` removes it.
+`make clean` removes it. `make` without a target does both: removes the old `venv/` and creates a new one.
 
 ## Scripts
 

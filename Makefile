@@ -1,7 +1,12 @@
 PYTHON ?= python3
 VENV := venv
 
-.PHONY: venv clean
+.PHONY: all venv clean
+
+# Default target: rebuild venv from scratch
+all:
+	$(MAKE) clean
+	$(MAKE) venv
 
 venv: $(VENV)/bin/activate
 
